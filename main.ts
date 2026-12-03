@@ -1,23 +1,28 @@
-// Name the Final Boss — entry writer.
-// Writes the chosen final boss name to /output/entry.txt.
-// Node 22, standard library only, deterministic and offline.
+// Name the Final Boss — entry v2
+// Writes the chosen boss name to /output/entry.txt
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const OUTPUT_DIR = "/output";
-const OUTPUT_PATH = "/output/entry.txt";
+const space: string = " ";
+const openingFragment: string = "The Ninth";
+const closingFragment: string = "Mouth";
 
-// The name is assembled from its three words so the spacing and
-// capitalisation stay exact: single spaces, no punctuation, no newline.
-const NAME_PARTS = ["Throne", "of", "Teeth"] as const;
+const bossName: string = openingFragment + space + closingFragment;
 
-async function main(): Promise<void> {
-  const bossName = NAME_PARTS.join(" ");
-  if (bossName.length !== 15) {
-    throw new Error(`unexpected name length: ${bossName.length}`);
-  }
-  await mkdir(OUTPUT_DIR, { recursive: true });
-  await writeFile(OUTPUT_PATH, bossName, "utf8");
+const expectedLength: number = 15;
+const byteLength: number = Buffer.byteLength(bossName, "utf8");
+if (bossName.length !== expectedLength || byteLength !== expectedLength) {
+  throw new Error(
+    `Boss name size check failed: chars=${bossName.length}, bytes=${byteLength}, expected ${expectedLength}`,
+  );
+}
+const words: string[] = bossName.split(space);
+if (words.length !== 3 || words.some((word: string) => word.length === 0)) {
+  throw new Error("Boss name must be exactly three words joined by single spaces");
+}
+if (bossName !== bossName.trim() || bossName.includes("\n") || bossName.includes("\r")) {
+  throw new Error("Boss name must not carry surrounding whitespace or newlines");
 }
 
-await main();
+mkdirSync("/output", { recursive: true });
+writeFileSync("/output/entry.txt", bossName, "utf8");
